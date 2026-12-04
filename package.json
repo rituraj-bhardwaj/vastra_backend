@@ -1,0 +1,24 @@
+{
+  "name": "vastra_backend",
+  "version": "1.0.0",
+  "description": "\"vastra official backend page\"",
+  "keywords": [
+    "node.js",
+    "backend",
+    "express"
+  ],
+  "license": "ISC",
+  "author": "rituraj",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3"
+  }
+}
