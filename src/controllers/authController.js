@@ -1,13 +1,90 @@
 import ApiError from "../utils/apiError.js";
 import ApiResponse from "../utils/apiResponse.js";
+import bcrypt from "bcrypt";
+import dotenv from "dotenv";
+import jwt from "jsonwebtoken"
 
 
-const registerUser = (req, res) => {
-    // Logic for registering a user
-    console.log(req.body, req.header);
+import {
+    findUserService,
+    registerUserService,
+    loginUserService,
+    createUserProfileService,
+    getUserProfilesService,
+    deleteUserProfileService,
+    deleteUserService
+} from "../services/authServices.js";
+
+
+dotenv.config();
+const saltRound = parseInt(process.env.SALT_ROUND) || 10;
+const secretKey = process.env.JWT_SECRET;
+
+const registerUser = async (req, res) => {
+    const { username, password } = req.body;
+    if(!username || !password) {
+        res.send(new ApiError(400, "Both username and password required!")).end();
+    }
+    console.log({"Username": username, "Password": password});
     
-    res.send(new ApiResponse(200, "Registration in progress", null));
+    // 1. does username exist?
+    // const userExist = await findUserService({username});
+    // if(userExist) {
+    //     res.send(new ApiError(401, "User already exist!!!")).end();
+    // }
+
+    // 2. password hashing. 
+    console.log(typeof(saltRound));
+    
+    bcrypt.hash(password, saltRound, (err, hash) => {
+        const hashedPassword = hash;
+        console.log('hashed password:', hashedPassword);
+        console.log(err?.message);
+    });
+
+    // 3. save userand password to database, 
+    // const newUser = await registerUserService({username, hashedPassword})
+    // if(!newUser) {
+    //     res.send(new ApiError(500, "Failed to register, try again")).end();
+    // }
+    // console.log(newUser);
+    
+    // 4. jsonweb token creation
+    const token = jwt.sign({
+        exp: Math.floor(Date.now() / 1000) + (60 * 60),
+        data: username
+    }, secretKey);
+
+    // 5. Response to user
+    res.send(new ApiResponse(200, "Registration successfull", {token: token})).end();
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 const loginUser = (req, res) => {
     res.send(new ApiResponse(200, "Login successful", null));
