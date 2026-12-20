@@ -59,35 +59,28 @@ const registerUser = async (req, res) => {
     res.send(new ApiResponse(200, "Registration successfull", {token: token})).end();
 }
 
+const loginUser = async (req, res) => {
+    const { username, password } = req.body;
+    if (!username, !password) {
+        res.send(new ApiError(401, "Both username and password required!")).end();
+    }
 
+    // const fetchUser = await findUserService({username});
+    // if(!fetchUser) {
+    //     res.send(new ApiError(401, "User does not exist, Register Yourself!"))
+    // }
 
+    const passwordCompare = await bcrypt.compare(password, fetchUser.password);
+    if(!passwordCompare) {
+        res.send(new ApiError(402, "Credential Invalid")).end();
+    }
 
+    const token = jwt.sign({
+        exp: Math.floor(Date.now() / 1000) + (60 * 60),
+        data: username
+    }, JWT_SECRET);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-const loginUser = (req, res) => {
-    res.send(new ApiResponse(200, "Login successful", null));
+    res.send(new ApiResponse(200, "login Successfull", {token: token})).end();
 }
 
 const createUserProfile = (req, res) => {
